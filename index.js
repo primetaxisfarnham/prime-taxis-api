@@ -20,29 +20,18 @@ function calcFare(miles, passengers) {
 }
 
 app.post('/fare', async (req, res) => {
+  console.log('Fare request received:', JSON.stringify(req.body));
   try {
-    const { pickup_address, destination_address, passengers } = req.body;
+    const args = req.body.args || req.body;
+    const { pickup_address, destination_address, passengers } = args;
     const miles = await getDistance(pickup_address, destination_address);
     const fare = calcFare(miles, parseInt(passengers) || 1);
     res.json({ miles: miles.toFixed(2), fare: fare });
   } catch (e) {
+    console.log('Fare error:', e.message);
     res.status(500).json({ error: e.message });
   }
 });
 
 app.post('/booking', async (req, res) => {
-  try {
-    const ref = 'PTF-' + Date.now().toString().slice(-4);
-    const bookingUrl = 'https://script.google.com/macros/s/AKfycbwKrtmzsFGJ_VCStxj4HINvsD_fZNnw62Su0v_W8bFR8K6mlsaxAfEp52Fz1OLDJscl/exec';
-    const params = new URLSearchParams({ action: 'create', ...req.body, reference: ref });
-    await fetch(`${bookingUrl}?${params}`);
-    res.json({ success: true, reference: ref });
-  } catch (e) {
-    res.status(500).json({ error: e.message });
-  }
-});
-
-app.get('/health', (req, res) => res.json({ status: 'ok' }));
-
-const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => console.log(`Running on port ${PORT}`));
+  console.log('Booking
